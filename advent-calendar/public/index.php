@@ -1,9 +1,6 @@
 <?php
 require __DIR__ . '/calendar.php';
 
-session_start();
-$opened = $_SESSION['opened'][$year] ?? 0;
-$solved = $_SESSION['solved'][$year] ?? [];
 $doorStates = availableDoorStates($releasedThrough, $opened, $solved);
 ?>
 <!doctype html>
@@ -22,14 +19,18 @@ $doorStates = availableDoorStates($releasedThrough, $opened, $solved);
     <div class="photo">
         <img src="christmas-tree.webp" alt="" width="1440" height="961">
     </div>
-    <main>
+    <div class="snow" aria-hidden="true"></div>
+    <main data-dev-mode="<?= $devMode ? 'on' : 'off' ?>">
         <header class="intro">
             <h1>Rätsel im Advent</h1>
             <p>Ab 1. Dezember wartet jeden Tag ein Weihnachtsrätsel. Löse jedes Rätsel, um die nächste Tür am vorgesehenen Tag zu öffnen.</p>
         </header>
 
         <section class="calendar">
-            <p id="progress" class="progress"><?= min($opened, count($doorStates)) ?> von 24 Türen geöffnet</p>
+            <p id="progress" class="progress"><?= count(array_intersect_key($opened, $doorStates)) ?> von 24 Türen geöffnet</p>
+            <?php if ($devMode): ?>
+                <p class="message">Entwicklermodus aktiv (Strg+Y zum Beenden)</p>
+            <?php endif; ?>
             <div id="doors">
                 <?php for ($day = 1; $day <= 24; $day++): ?>
                     <?php

@@ -16,6 +16,8 @@ Open http://localhost:8080. Edit `public/index.php` to get started. Save PHP, CS
 - `./dev check` — syntax-check PHP files in the running container
 - `./dev shell` — open a container shell
 
+Press **Ctrl+Y** on the calendar to toggle developer mode in development or production. It sets the date-based door limit to at least 4. Doors still unlock in riddle order, and developer mode saves progress separately from the regular calendar.
+
 The setup uses the official `php:apache` image. Source is mounted read-only; edits on the host appear immediately. Only `public/` is the application web root. PHP errors are displayed and logged, OPcache is disabled, and all HTTP responses include `Cache-Control: no-store`. Directory listings are disabled, and the server binds to localhost.
 
 Apache blocks direct requests to `public/riddles.json` so only the PHP endpoint can serve the riddles. Keep this rule if you switch web servers.

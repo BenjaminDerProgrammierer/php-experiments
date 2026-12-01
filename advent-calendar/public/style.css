@@ -60,8 +60,63 @@ body {
     pointer-events: none;
 }
 
+.snow {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    color: #fff9ee;
+}
+
+.snowflake {
+    position: absolute;
+    top: -1rem;
+    left: var(--left);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: currentColor;
+    opacity: var(--opacity);
+    animation: snow-fall var(--duration) linear var(--delay) infinite;
+}
+
+.snowflake:nth-child(5n + 1) {
+    width: calc(var(--size) + 7px);
+    height: 1.5px;
+}
+
+.snowflake:nth-child(5n + 1)::before,
+.snowflake:nth-child(5n + 1)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    transform: rotate(60deg);
+}
+
+.snowflake:nth-child(5n + 1)::after {
+    transform: rotate(-60deg);
+}
+
+.snow.is-paused .snowflake {
+    animation-play-state: paused;
+}
+
+@keyframes snow-fall {
+    from {
+        transform: translateX(0) rotate(0);
+    }
+
+    to {
+        transform: translate(var(--drift), calc(100vh + 2rem)) rotate(120deg);
+        transform: translate(var(--drift), calc(100dvh + 2rem)) rotate(120deg);
+    }
+}
+
 main {
     --jukebox-clearance: calc(var(--jukebox-width) / 2);
+    z-index: 1;
     grid-area: 1 / 1;
     width: min(calc(100% - var(--jukebox-clearance)), 52rem);
     margin-inline: max(0px, calc((100% - var(--jukebox-clearance) - 52rem) / 2)) 0;
@@ -447,6 +502,10 @@ main {
         object-position: 74% 38%;
     }
 
+    .snowflake:nth-child(n + 21) {
+        display: none;
+    }
+
     .jukebox {
         inset-inline-start: 50%;
     }
@@ -466,6 +525,10 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .snow {
+        display: none;
+    }
+
     .door,
     .door:enabled:hover,
     .door:enabled:active {

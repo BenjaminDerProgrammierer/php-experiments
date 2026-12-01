@@ -19,16 +19,13 @@ if ($day > $releasedThrough) {
     respond(['message' => "Tür $day öffnet am $day. Dezember."], 403);
 }
 
-session_start();
 $method = $_SERVER['REQUEST_METHOD'];
-$opened = $_SESSION['opened'][$year] ?? 0;
-$solved = $_SESSION['solved'][$year] ?? [];
 $doorStates = availableDoorStates($releasedThrough, $opened, $solved);
 if (!isset($doorStates[$day])) {
     $next = count($doorStates);
     respond(['message' => "Löse zuerst das Rätsel hinter Tür $next."], 403);
 }
-if ($method === 'POST' && $day > $opened) {
+if ($method === 'POST' && !isset($opened[$day])) {
     respond(['message' => "Öffne zuerst Tür $day."], 403);
 }
 
@@ -41,7 +38,7 @@ if ($method === 'POST') {
     $pattern = '~\A' . preg_quote($riddle['answer'], '~') . '\z~iu';
     if (is_string($answer) && preg_match($pattern, trim($answer)) === 1) {
         $solved[$day] = true;
-        $_SESSION['solved'][$year] = $solved;
+        $_SESSION[$solvedKey][$year] = $solved;
         respond([
             'message' => 'Richtig!',
             'solved' => true,
@@ -51,8 +48,12 @@ if ($method === 'POST') {
     respond(['message' => 'Versuch es noch einmal.']);
 }
 
-if ($day > $opened) {
-    $_SESSION['opened'][$year] = $day;
+if (!isset($opened[$day])) {
+    if ($devMode) {
+        $_SESSION['devOpened'][$year][$day] = true;
+    } else {
+        $_SESSION['opened'][$year] = $day;
+    }
     $doorStates[$day] = 'geöffnet';
 }
 respond([

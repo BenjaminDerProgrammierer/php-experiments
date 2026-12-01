@@ -5,22 +5,25 @@ date_default_timezone_set('Europe/Vienna');
 $now = time();
 $year = date('Y', $now);
 $month = (int) date('n', $now);
-$releaseMonth = 11;
+$devMode = ($_GET['dev'] ?? null) === '1';
 
 // Bis zu welcher Tür reicht das Datum?
-$releasedThrough = 0;
-if ($month === $releaseMonth) {
-    $releasedThrough = min((int) date('j', $now), 24);
-} elseif ($month > $releaseMonth) {
-    $releasedThrough = 24;
+$releasedThrough = $month === 12 ? min((int) date('j', $now), 24) : 0;
+if ($devMode) {
+    $releasedThrough = max($releasedThrough, 4);
 }
 
-function availableDoorStates(int $releasedThrough, int $opened, array $solved): array
+session_start();
+$opened = $devMode ? ($_SESSION['devOpened'][$year] ?? []) : array_fill(1, $_SESSION['opened'][$year] ?? 0, true);
+$solvedKey = $devMode ? 'devSolved' : 'solved';
+$solved = $_SESSION[$solvedKey][$year] ?? [];
+
+function availableDoorStates(int $releasedThrough, array $opened, array $solved): array
 {
     $states = [];
     for ($day = 1; $day <= $releasedThrough; $day++) {
         if (!isset($solved[$day])) {
-            $states[$day] = $day <= $opened ? 'geöffnet' : 'verfügbar';
+            $states[$day] = isset($opened[$day]) ? 'geöffnet' : 'verfügbar';
             break;
         }
         $states[$day] = 'gelöst';
