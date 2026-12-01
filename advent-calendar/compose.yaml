@@ -1,0 +1,17 @@
+services:
+  web:
+    image: php:apache
+    command: ["sh", "-c", "a2enmod headers && exec apache2-foreground"]
+    ports:
+      - "127.0.0.1:${PORT:-8080}:80"
+    working_dir: /var/www/app
+    volumes:
+      - .:/var/www/app:ro
+      - ./docker/apache.conf:/etc/apache2/sites-available/000-default.conf:ro
+      - ./docker/php.ini:/usr/local/etc/php/conf.d/development.ini:ro
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/__dev/health.php') === 'ok' ? 0 : 1);"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

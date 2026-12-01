@@ -1,0 +1,475 @@
+@import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap');
+
+:root {
+    color-scheme: dark;
+    --wine: #281319;
+    --wine-light: #3a1d24;
+    --pine: #213e35;
+    --cream: #fff1da;
+    --muted: #dcc3b0;
+    --gold: #eac68c;
+    --light-gold: #f5d8a3;
+    --line: #795347;
+    --display: "Mountains of Christmas", Georgia, serif;
+    font-family: system-ui, sans-serif;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    --calendar-width: 58.333333%;
+    --jukebox-width: 19rem;
+    display: grid;
+    grid-template-columns: minmax(0, var(--calendar-width)) minmax(0, 1fr);
+    align-items: start;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--wine);
+    color: var(--cream);
+}
+
+::selection {
+    background: var(--gold);
+    color: var(--wine);
+}
+
+.photo {
+    position: sticky;
+    top: 0;
+    grid-area: 1 / 2;
+    height: 100vh;
+    height: 100svh;
+    background: #614432;
+}
+
+.photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 74% center;
+}
+
+.photo::after {
+    content: "";
+    position: absolute;
+    inset: clamp(0.75rem, 2vw, 2rem);
+    border: 1px solid #fff1da77;
+    pointer-events: none;
+}
+
+main {
+    --jukebox-clearance: calc(var(--jukebox-width) / 2);
+    grid-area: 1 / 1;
+    width: min(calc(100% - var(--jukebox-clearance)), 52rem);
+    margin-inline: max(0px, calc((100% - var(--jukebox-clearance) - 52rem) / 2)) 0;
+    padding: clamp(2rem, 6vw, 6rem) clamp(1.5rem, 5vw, 5rem);
+}
+
+.intro h1 {
+    margin: 0;
+    color: var(--gold);
+    font: 700 clamp(3rem, 6.7vw, 6rem)/0.98 var(--display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+}
+
+.intro p {
+    max-width: 36rem;
+    margin: 1.25rem 0 0;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.6;
+}
+
+.calendar {
+    margin-block-start: clamp(1.75rem, 4vw, 3.5rem);
+    padding-block-start: 1rem;
+    border-top: 1px solid var(--line);
+}
+
+.progress {
+    margin: 0;
+    color: var(--gold);
+    font-size: 0.9rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}
+
+#doors {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(0.45rem, 1vw, 0.85rem);
+    margin-block-start: 0.95rem;
+}
+
+.door {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 44px;
+    aspect-ratio: 1.04;
+    padding: 0;
+    border: 1px solid var(--gold);
+    border-radius: 0.35rem;
+    color: var(--cream);
+    cursor: pointer;
+    font: 700 clamp(1.45rem, 3vw, 2.35rem)/1 var(--display);
+    touch-action: manipulation;
+    transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.door::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid currentColor;
+    border-radius: 0.18rem;
+    opacity: 0.25;
+}
+
+.door::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: max(6px, 13%);
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.7;
+    transform: translateY(-50%);
+}
+
+.door:disabled {
+    border-color: var(--line);
+    background: var(--wine-light);
+    color: var(--muted);
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.door[data-state="verfügbar"] {
+    background: var(--gold);
+    color: var(--wine);
+}
+
+.door[data-state="geöffnet"] {
+    background: var(--wine-light);
+}
+
+.door[data-state="gelöst"] {
+    border-color: #779889;
+    background: var(--pine);
+}
+
+.door[data-state="gelöst"]::after {
+    inset-block-start: auto;
+    inset-block-end: max(6px, 12%);
+    width: 0.35rem;
+    height: 0.6rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    border-radius: 0;
+    background: none;
+    transform: rotate(45deg);
+}
+
+.door.current {
+    border-color: var(--gold);
+}
+
+@media (hover: hover) {
+    .door:enabled:hover {
+        transform: translateY(-2px);
+    }
+
+    .door[data-state="verfügbar"]:hover {
+        background: var(--light-gold);
+    }
+
+    .door[data-state="gelöst"]:hover {
+        background: #2e5144;
+    }
+}
+
+.door:enabled:active {
+    transform: translateY(1px);
+}
+
+.message {
+    margin: 0.75rem 0 0;
+    color: var(--gold);
+    line-height: 1.5;
+}
+
+.message:empty {
+    margin: 0;
+}
+
+#riddle {
+    margin-block-start: 1.5rem;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--wine-light);
+}
+
+#riddle h2 {
+    width: fit-content;
+    margin: 0 0 0.65rem;
+    color: var(--gold);
+    font: 700 2rem/1.1 var(--display);
+    scroll-margin-block: 1rem;
+}
+
+#question {
+    display: block;
+    max-width: 65ch;
+    line-height: 1.6;
+}
+
+.answer-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-block-start: 1rem;
+}
+
+.answer-row input,
+.answer-row button {
+    min-height: 44px;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--gold);
+    border-radius: 0.35rem;
+    font: inherit;
+}
+
+.answer-row input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    max-width: 100%;
+    border-color: #a7826f;
+    background: var(--wine);
+    color: var(--cream);
+    caret-color: var(--gold);
+}
+
+.answer-row button {
+    background: var(--gold);
+    color: var(--wine);
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.answer-row button:hover {
+    background: var(--light-gold);
+}
+
+:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.jukebox {
+    position: fixed;
+    z-index: 1;
+    inset-inline-start: var(--calendar-width);
+    inset-block-end: env(safe-area-inset-bottom, 0px);
+    transform: translateX(-50%);
+    width: min(var(--jukebox-width), calc(100% - 1.5rem));
+}
+
+.jukebox::before {
+    content: "";
+    display: block;
+    position: relative;
+    aspect-ratio: 15 / 4;
+    margin-block-end: -2px;
+    background: url("jukebox-crown.webp") center bottom / contain no-repeat;
+    filter: drop-shadow(0 0.2rem 0.2rem #180e0c80);
+    pointer-events: none;
+}
+
+.jukebox-cabinet {
+    padding: 0.8rem 0.9rem 0.85rem;
+    border: 1px solid #a57a4b;
+    border-radius: 0.2rem 0.2rem 0.65rem 0.65rem;
+    background:
+        radial-gradient(ellipse at 28% 0%, #c38f542b, transparent 68%),
+        linear-gradient(176deg, #56311f, #633c26 24%, #4d2c1d 63%, #381e15);
+    box-shadow: inset 0 0 0 4px #321b13, inset 0 0 0 5px #815635, 0 0.55rem 1.35rem #180e0cb0;
+}
+
+.jukebox-display {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.6rem 0.65rem 0.55rem;
+    border: 1px solid #c69860;
+    border-radius: 0.5rem 0.5rem 0.3rem 0.3rem;
+    background: radial-gradient(ellipse at top, var(--pine), #162a23);
+    box-shadow: inset 0 0.2rem 0.45rem #100b08b0;
+    text-align: center;
+}
+
+.jukebox-heading {
+    color: var(--gold);
+    font: 700 1.55rem/1 var(--display);
+}
+
+.jukebox-track {
+    color: var(--cream);
+    font-size: 0.9rem;
+    text-decoration-color: #a88254;
+    text-underline-offset: 0.18em;
+}
+
+.jukebox-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 3.1rem);
+    justify-content: center;
+    gap: 0.4rem;
+    margin-block-start: 0.55rem;
+}
+
+.jukebox-controls button {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 1px solid #c69860;
+    border-radius: 0.35rem;
+    background: linear-gradient(#4a2c1e, #29180f);
+    color: var(--gold);
+    cursor: pointer;
+}
+
+.jukebox-controls svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.jukebox-controls button:hover {
+    border-color: var(--light-gold);
+    background: #583625;
+}
+
+.jukebox-controls .jukebox-play {
+    background: linear-gradient(var(--light-gold), #c08e55);
+    color: #29180f;
+}
+
+.jukebox-controls .jukebox-play:hover {
+    background: var(--light-gold);
+}
+
+.jukebox-volume {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr) 1rem;
+    align-items: center;
+    gap: 0.55rem;
+    max-width: 12.5rem;
+    margin: 0.55rem auto 0;
+    padding-inline: 0.55rem;
+    border: 1px solid #91683e;
+    border-radius: 0.35rem;
+    background: #382217;
+    color: var(--gold);
+    box-shadow: inset 0 0.13rem 0.35rem #1e110c;
+}
+
+.jukebox-volume svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.jukebox-volume input {
+    appearance: none;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: linear-gradient(#1c100a, #765234) center / 100% 0.4rem no-repeat;
+    cursor: pointer;
+}
+
+.jukebox-volume input::-webkit-slider-thumb {
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid #754b28;
+    border-radius: 50%;
+    background: linear-gradient(#f5d8a3, #a6723e);
+    box-shadow: 0 0.1rem 0.2rem #1c100a;
+}
+
+.jukebox-volume input::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid #754b28;
+    border-radius: 50%;
+    background: linear-gradient(#f5d8a3, #a6723e);
+    box-shadow: 0 0.1rem 0.2rem #1c100a;
+}
+
+.jukebox-error {
+    margin: 0.35rem 0 0;
+    color: var(--cream);
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+.jukebox-error:empty {
+    display: none;
+}
+
+@media (max-width: 49rem) {
+    html {
+        scroll-padding-block-end: calc(18rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+    }
+
+    .photo {
+        position: relative;
+        grid-area: 1 / 1;
+        height: clamp(9rem, 34vw, 16rem);
+    }
+
+    .photo img {
+        object-position: 74% 38%;
+    }
+
+    .jukebox {
+        inset-inline-start: 50%;
+    }
+
+    main {
+        grid-area: 2 / 1;
+        width: min(100%, 42rem);
+        margin-inline: auto;
+        padding-block: 2rem calc(18rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (49rem < width <= 65rem), (max-width: 29rem) {
+    #doors {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .door,
+    .door:enabled:hover,
+    .door:enabled:active {
+        transform: none;
+        transition: none;
+    }
+}

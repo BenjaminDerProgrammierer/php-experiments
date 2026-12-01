@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+case "${1:-start}" in
+  start) docker compose up -d --wait; configured_port="$(sed -n 's/^PORT=//p' .env 2>/dev/null || true)"; printf '\nPHP is ready at http://localhost:%s\n' "${PORT:-${configured_port:-8080}}" ;;
+  stop) docker compose down ;;
+  logs) docker compose logs -f web ;;
+  check) docker compose exec -T web sh -c 'find public docker -type f -name "*.php" -exec sh -c '"'"'for file do php -l "$file" || exit 1; done'"'"' sh {} +' ;;
+  shell) docker compose exec web bash ;;
+  *) printf 'Usage: ./dev [start|stop|logs|check|shell]\n' >&2; exit 1 ;;
+esac
